@@ -34,8 +34,13 @@
   // 伸ばすので、最後に来た長母音が短母音と同じ長さに聞こえる。最後の母音が長母音なら ːː（0.43 秒）にする。
   // 母音が1つだけの発話（字の音・1音節の語）は強勢を付けない。強勢の分だけ短母音が伸び、長短の差が縮むため。
   // 測った長さ：a 0.32 秒・ā 0.53 秒、ka 0.43 秒・kā 0.64 秒（語の途中の長母音はもとから約 1.8 倍ある）
+  // 語末の鼻音の後の語頭の k：chimera では鼻音の閉じ（唇・舌先）が解ける前に k の奥舌が閉じ、間に閉じ込めた空気が
+  // 吸われて吸着音 q [ǃ] のように鳴る（*pun kelo*：k の破裂の鋭さが q とほぼ同じ。語の中は同化して ŋk なので鳴らない）。
+  // 語境に声門の閉じ ʔ を挟んで、鼻音を解いてから k を閉じさせる。音素ではなく合成器の都合
+  const NASAL_END = /[mnŋ]$/;
   function toIPA(text) {
-    let ipa = text.trim().split(/\s+/).map(wordIPA).filter(Boolean).join(' ');
+    const words = text.trim().split(/\s+/).map(wordIPA).filter(Boolean);
+    let ipa = words.map((w, i) => (NASAL_END.test(w) && words[i + 1] && words[i + 1].startsWith('ˈk') ? w + 'ʔ' : w)).join(' ');
     ipa = ipa.replace(/([aeiou])ː(?=[^aeiou]*$)/, '$1ːː');
     if ((ipa.match(/[aeiou]/g) || []).length === 1) ipa = ipa.replace('ˈ', '');
     return ipa;
