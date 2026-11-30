@@ -37,10 +37,13 @@
   // 語末の鼻音の後の語頭の k：chimera では鼻音の閉じ（唇・舌先）が解ける前に k の奥舌が閉じ、間に閉じ込めた空気が
   // 吸われて吸着音 q [ǃ] のように鳴る（*pun kelo*：k の破裂の鋭さが q とほぼ同じ。語の中は同化して ŋk なので鳴らない）。
   // 語境に声門の閉じ ʔ を挟んで、鼻音を解いてから k を閉じさせる。音素ではなく合成器の都合
+  // 語頭の q [ǃ] の前も同じ：chimera は吸着音の舌の閉じを前の語の末の母音のうちから始め、母音が消えかける
+  // （*pesal-we qum-mo* の e が他の e の半分ほどの大きさ）。ʔ を挟めば母音は元の大きさで、q の鋭さも落ちない
   const NASAL_END = /[mnŋ]$/;
+  const catchAfter = (w, next) => next && (next.startsWith('ˈǃ') || (NASAL_END.test(w) && next.startsWith('ˈk')));
   function toIPA(text) {
     const words = text.trim().split(/\s+/).map(wordIPA).filter(Boolean);
-    let ipa = words.map((w, i) => (NASAL_END.test(w) && words[i + 1] && words[i + 1].startsWith('ˈk') ? w + 'ʔ' : w)).join(' ');
+    let ipa = words.map((w, i) => (catchAfter(w, words[i + 1]) ? w + 'ʔ' : w)).join(' ');
     ipa = ipa.replace(/([aeiou])ː(?=[^aeiou]*$)/, '$1ːː');
     if ((ipa.match(/[aeiou]/g) || []).length === 1) ipa = ipa.replace('ˈ', '');
     return ipa;
